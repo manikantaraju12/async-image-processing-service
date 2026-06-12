@@ -1,0 +1,24 @@
+services:
+  localstack:
+    image: localstack/localstack:latest
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,sqs
+      - AWS_DEFAULT_REGION=us-east-1
+
+  api:
+    build: ./api-service
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env.example
+    depends_on:
+      - localstack
+
+  worker:
+    build: ./worker-service
+    env_file:
+      - .env.example
+    depends_on:
+      - localstack
